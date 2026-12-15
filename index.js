@@ -80,7 +80,7 @@ if (!isElectron) {
    =============================== */
 
 const path = require('path')
-const { app, BrowserWindow, Tray, nativeImage } = require('electron')
+const { app, BrowserWindow, Tray, nativeImage, shell } = require('electron')
 const { is } = require('electron-util')
 const unhandled = require('electron-unhandled')
 const contextMenu = require('electron-context-menu')
@@ -93,11 +93,29 @@ contextMenu()
 
 app.setAppUserModelId(config.get('appUserModelId'))
 
+// App windows only ever show their local page; web links open in the normal browser.
+app.on('web-contents-created', (event, contents) => {
+	const openInBrowser = (url) => {
+		if (url.startsWith('https:')) shell.openExternal(url)
+	}
+
+	contents.on('will-navigate', (navigation, url) => {
+		navigation.preventDefault()
+		openInBrowser(url)
+	})
+
+	contents.setWindowOpenHandler(({ url }) => {
+		openInBrowser(url)
+		return { action: 'deny' }
+	})
+})
+
 const createMainWindow = async () => {
 	global.win = new BrowserWindow({
 		webPreferences: {
-			nodeIntegration: true,
-			contextIsolation: false,
+			nodeIntegration: false,
+			contextIsolation: true,
+			sandbox: true,
 		},
 		title: app.name,
 		show: true,
