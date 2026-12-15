@@ -15,9 +15,9 @@ jobs:
     steps:
       - uses: actions/checkout@v3
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Install ALSA build dependencies (Linux only)
         if: matrix.os == 'ubuntu-latest'
@@ -28,11 +28,12 @@ jobs:
         run: |
           brew install python-setuptools
 
-      - name: Install dependencies
-        run: yarn install
+      - name: Enable the Yarn version pinned in package.json
+        run: corepack enable
 
-      - name: Rebuild native modules via postinstall
-        run: yarn postinstall
+      # postinstall rebuilds native modules for Electron
+      - name: Install dependencies
+        run: yarn install --immutable
 
       # macOS-specific steps for code signing and notarization
       - name: Import Apple Developer Certificate (macOS only)

@@ -10,7 +10,7 @@ echo "======================================"
 REPO_URL="https://github.com/josephdadams/midi-relay.git"
 INSTALL_DIR="/opt/midi-relay"
 SERVICE_USER="midi"
-NODE_MAJOR="20"
+NODE_MAJOR="24"
 # ---------------------------------
 
 echo ""
@@ -40,8 +40,8 @@ node -v
 npm -v
 
 echo ""
-echo "Installing Yarn globally..."
-sudo npm install -g yarn
+echo "Enabling Yarn (version pinned in package.json)..."
+sudo corepack enable
 
 echo ""
 echo "Creating service user if needed..."
@@ -84,7 +84,7 @@ cd $INSTALL_DIR
 
 echo ""
 echo "Installing project dependencies..."
-sudo -u $SERVICE_USER yarn install --production
+sudo -u $SERVICE_USER env COREPACK_ENABLE_DOWNLOAD_PROMPT=0 yarn workspaces focus --production
 
 echo ""
 echo "Creating systemd service..."

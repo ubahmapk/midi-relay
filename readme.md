@@ -1,7 +1,7 @@
 # midi-relay
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Node](https://img.shields.io/badge/node-%3E%3D18-green)
+![Node](https://img.shields.io/badge/node-%3E%3D22.12-green)
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey)
 ![MIDI](https://img.shields.io/badge/protocol-MIDI-orange)
 
@@ -101,7 +101,9 @@ For development or testing:
 ```bash
 git clone https://github.com/josephdadams/midi-relay.git
 cd midi-relay
+corepack enable
 yarn install
+yarn rebuild midi   # build MIDI for plain Node (install builds it for Electron)
 node index.js
 ```
 
