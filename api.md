@@ -79,6 +79,9 @@ Refreshes the list of MIDI output ports, in case they have changed since midi-re
 
 ### REST: `/sendmidi`: POST or GET
 
+- Refused requests return an error status: `403` with `{result: 'remote-control-disabled'}` while "Allow MIDI Remote Control" is off, or `400` with the reason for an invalid port or message.
+- While the setting is off, trigger add, update and delete over socket.io are also refused.
+
 ### socket.io: 'midirelay'
 
 Send a midi-relay object via `application/json` in a POST request to control midi-relay.

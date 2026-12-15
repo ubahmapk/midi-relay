@@ -42,6 +42,11 @@ if (currentTheme) {
 
 const socket = io()
 
+// registered here, not in onLoad: the server sends this as soon as the socket connects
+socket.on('control_status', function (allowed) {
+	document.getElementById('controlNotice').style.display = allowed ? 'none' : 'block'
+})
+
 function onLoad() {
 	socket.on('connect', function () {
 		// Connected

@@ -14,6 +14,32 @@ let server = null
 let httpServer = null
 let io = null
 
+// Every API send goes through here: honors the remote-control toggle and never throws.
+function sendIfAllowed(midiObj, callback) {
+	if (!config.get('allowControl')) {
+		callback({ result: 'remote-control-disabled' })
+		return
+	}
+
+	try {
+		util.sendMIDI(midiObj, callback)
+	} catch (error) {
+		console.warn('Rejected MIDI message:', error.message)
+		callback({ result: 'invalid-midi-message' })
+	}
+}
+
+function handleHTTPSend(midiObj, res) {
+	sendIfAllowed(midiObj, function (result) {
+		if (result.result === 'midi-sent-successfully') {
+			//this is just a hack for older versions
+			res.send({ result: midiObj.midicommand + '-sent-successfully' })
+		} else {
+			res.status(result.result === 'remote-control-disabled' ? 403 : 400).send({ result: result.result })
+		}
+	})
+}
+
 class API {
 	static start(port) {
 		//starts the REST API
@@ -48,21 +74,11 @@ class API {
 		})
 
 		server.post('/sendmidi', function (req, res) {
-			let midiObj = req.body
-
-			util.sendMIDI(midiObj, function (result) {
-				let commandname = midiObj.midicommand + '-sent-successfully' //this is just a hack for older versions
-				res.send({ result: commandname })
-			})
+			handleHTTPSend(req.body, res)
 		})
 
 		server.get('/sendmidi', function (req, res) {
-			let midiObj = req.query
-
-			util.sendMIDI(midiObj, function (result) {
-				let commandname = midiObj.midicommand + '-sent-successfully' //this is just a hack for older versions
-				res.send({ result: commandname })
-			})
+			handleHTTPSend(req.query, res)
 		})
 
 		server.get('/', function (req, res) {
@@ -77,58 +93,81 @@ class API {
 			let ipAddr = socket.handshake.address
 			socket.emit('control_status', config.get('allowControl'))
 
-			socket.on('version', function () {
+			// An exception thrown inside a socket handler would take down the whole app.
+			const on = (event, handler) => {
+				socket.on(event, (...args) => {
+					try {
+						handler(...args)
+					} catch (error) {
+						console.warn(`Error handling "${event}" from ${ipAddr}:`, error.message)
+					}
+				})
+			}
+
+			// Events that change something are refused while remote control is off.
+			const onControl = (event, handler) => {
+				on(event, (data) => {
+					if (!data) return
+
+					if (!config.get('allowControl')) {
+						socket.emit('result', { result: 'remote-control-disabled' })
+						return
+					}
+
+					handler(data)
+				})
+			}
+
+			on('version', function () {
 				socket.emit('version', VERSION)
 			})
 
-			socket.on('control_status', function () {
+			on('control_status', function () {
 				socket.emit('control_status', config.get('allowControl'))
 			})
 
-			socket.on('midi_outputs', function () {
+			on('midi_outputs', function () {
 				socket.emit('midi_outputs', util.getMIDIOutputs())
 			})
 
-			socket.on('refresh', function () {
+			on('refresh', function () {
 				util.refreshPorts()
 			})
 
-			socket.on('sendmidi', function (midiObj) {
+			on('sendmidi', function (midiObj) {
 				if (midiObj) {
-					util.sendMIDI(midiObj, function (result) {
+					sendIfAllowed(midiObj, function (result) {
 						socket.emit('result', result)
 					})
 				}
 			})
 
-			socket.on('getMidiInputs', function () {
+			on('getMidiInputs', function () {
 				socket.emit('midi_inputs', util.getMIDIInputs())
 			})
 
-			socket.on('getTriggers', function () {
+			on('getTriggers', function () {
 				socket.emit('triggers', util.getTriggers())
 			})
 
-			socket.on('getTriggers_download', function () {
+			on('getTriggers_download', function () {
 				socket.emit('triggers_download', util.getTriggers())
 			})
 
-			socket.on('trigger_add', function (triggerObj) {
-				if (triggerObj) {
+			onControl('trigger_add', function (triggerObj) {
+				if (typeof triggerObj === 'object') {
 					util.addTrigger(triggerObj)
 				}
 			})
 
-			socket.on('trigger_update', function (triggerObj) {
-				if (triggerObj) {
+			onControl('trigger_update', function (triggerObj) {
+				if (typeof triggerObj === 'object') {
 					util.updateTrigger(triggerObj)
 				}
 			})
 
-			socket.on('trigger_delete', function (triggerObj) {
-				if (triggerObj) {
-					util.deleteTrigger(triggerObj)
-				}
+			onControl('trigger_delete', function (triggerId) {
+				util.deleteTrigger(triggerId)
 			})
 		})
 

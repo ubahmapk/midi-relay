@@ -192,14 +192,16 @@ function refreshPorts(showNotification) {
 }
 
 function sendMIDI(midiObj, callback) {
+	if (typeof midiObj?.midicommand !== 'string') {
+		callback({ result: 'invalid-midi-command' })
+		return
+	}
+
 	const portIndex = outputMap.get(midiObj.midiport)
 	if (typeof portIndex !== 'number') {
 		callback({ result: 'invalid-midi-port' })
 		return
 	}
-
-	const output = new midi.Output()
-	output.openPort(portIndex)
 
 	let message = []
 
@@ -248,7 +250,11 @@ function sendMIDI(midiObj, callback) {
 			return
 	}
 
+	// open the port only once the message is built, so a rejected request never leaks it
+	const output = new midi.Output()
+
 	try {
+		output.openPort(portIndex)
 		output.sendMessage(message)
 		// add bounceback entry (comma-joined like receive path)
 		const raw = Array.isArray(message) ? message.join(',') : String(message)
