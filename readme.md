@@ -56,12 +56,14 @@ That's it.
 For rack deployments, automation servers, and embedded systems, run
 `midi-relay` as a system service.
 
-## One-Line Installer
+## Installer
 
 Run this directly on your Raspberry Pi:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/josephdadams/midi-relay/main/install.sh | bash
+curl -fsSLO https://raw.githubusercontent.com/josephdadams/midi-relay/main/install.sh
+less install.sh   # read it before running it
+bash install.sh
 ```
 
 The installer will:
@@ -111,6 +113,14 @@ On macOS / Windows (Electron GUI):
 
 ```bash
 yarn start
+```
+
+---
+
+To build an unsigned macOS `.dmg` on your own machine:
+
+```bash
+yarn dist:local
 ```
 
 ---

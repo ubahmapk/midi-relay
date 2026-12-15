@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-set -e
+set -eo pipefail
 
 echo "======================================"
 echo "  MIDI Relay Pi Installer (ARM64)"
@@ -22,6 +22,8 @@ echo ""
 echo "Installing required system packages..."
 sudo apt install -y \
   curl \
+  ca-certificates \
+  gnupg \
   git \
   build-essential \
   python3 \
@@ -31,7 +33,12 @@ sudo apt install -y \
 
 echo ""
 echo "Installing Node.js v$NODE_MAJOR (ARM64)..."
-curl -fsSL https://deb.nodesource.com/setup_${NODE_MAJOR}.x | sudo -E bash -
+# Add NodeSource as a signed apt repository instead of running their script as root
+curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | sudo gpg --dearmor --yes -o /usr/share/keyrings/nodesource.gpg
+sudo rm -f /etc/apt/sources.list.d/nodesource.sources
+echo "deb [signed-by=/usr/share/keyrings/nodesource.gpg] https://deb.nodesource.com/node_${NODE_MAJOR}.x nodistro main" |
+  sudo tee /etc/apt/sources.list.d/nodesource.list > /dev/null
+sudo apt update
 sudo apt install -y nodejs
 
 echo ""
@@ -84,6 +91,8 @@ cd $INSTALL_DIR
 
 echo ""
 echo "Installing project dependencies..."
+# focus alone would silently add packages the lockfile does not list, so check the lockfile first
+sudo -u $SERVICE_USER env COREPACK_ENABLE_DOWNLOAD_PROMPT=0 yarn install --immutable --mode=skip-build
 sudo -u $SERVICE_USER env COREPACK_ENABLE_DOWNLOAD_PROMPT=0 yarn workspaces focus --production
 
 echo ""

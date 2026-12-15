@@ -15,6 +15,7 @@
 		"lint": "yarn lint:raw .",
 		"pack": "electron-builder --dir",
 		"dist": "electron-builder --macos --linux --windows",
+		"dist:local": "electron-builder --macos --publish never -c.mac.identity=- -c.mac.entitlements=entitlements.local.plist -c.mac.entitlementsInherit=entitlements.local.plist",
 		"postinstall": "node scripts/postinstall.js"
 	},
 	"build": {

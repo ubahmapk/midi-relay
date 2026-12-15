@@ -9,15 +9,30 @@ jobs:
   build_desktop:
     name: Build Desktop on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write # needed to upload release assets
     strategy:
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+
+      # electron-builder picks the release from package.json, not from the tag,
+      # so a mismatch silently publishes nothing (this is how v3.6.1 got no files)
+      - name: Check that the tag matches package.json
+        shell: bash
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$version" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json ($version)"
+            exit 1
+          fi
 
       - name: Install ALSA build dependencies (Linux only)
         if: matrix.os == 'ubuntu-latest'
@@ -47,6 +62,7 @@ jobs:
           security default-keychain -s build.keychain
           security unlock-keychain -p "" build.keychain
           security import developer_id_certificate.p12 -k build.keychain -P "$DEVELOPER_ID_CERT_PASSWORD" -T /usr/bin/codesign
+          rm developer_id_certificate.p12
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "" build.keychain
 
       - name: List Certificates in Keychain (macOS only)
@@ -54,13 +70,18 @@ jobs:
         run: |
           security find-identity -v -p codesigning
 
-      - name: Build and Release
-        uses: samuelmeuli/action-electron-builder@v1.6.0
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          release: true
+      # Only the macOS step sees the Apple secrets
+      - name: Build and Release (macOS)
+        if: matrix.os == 'macos-latest'
+        run: yarn electron-builder --publish always
         env:
-          DEBUG: electron-notarize*
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+
+      - name: Build and Release (Windows and Linux)
+        if: matrix.os != 'macos-latest'
+        run: yarn electron-builder --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
