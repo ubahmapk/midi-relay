@@ -77,15 +77,17 @@ Refreshes the list of MIDI output ports, in case they have changed since midi-re
 }
 ```
 
-### REST: `/sendmidi`: POST or GET
+### REST: `/sendmidi`: POST
 
+- `GET /sendmidi` was removed: any web page could trigger it.
+- Requests from other websites are refused with `403`. Clients that send no `Origin` header are not affected.
+- Reach the server by IP address, a single-word name or a `.local` name. Add any other DNS name to the `allowedHosts` array in the settings file.
 - Refused requests return an error status: `403` with `{result: 'remote-control-disabled'}` while "Allow MIDI Remote Control" is off, or `400` with the reason for an invalid port or message.
 - While the setting is off, trigger add, update and delete over socket.io are also refused.
 
 ### socket.io: 'midirelay'
 
 Send a midi-relay object via `application/json` in a POST request to control midi-relay.
-You can also send it in a GET request with the properties as querystring parameters.
 
 ```javascript
 {

@@ -127,16 +127,16 @@ function onLoad() {
 			let trTrigger = document.createElement('tr')
 
 			/*let tdTriggerID = document.createElement('td');
-			tdTriggerID.innerHTML = data[i].id;
+			tdTriggerID.textContent = data[i].id;
 			trTrigger.appendChild(tdTriggerID);*/
 
 			let tdTriggerMIDIPort = document.createElement('td')
-			tdTriggerMIDIPort.innerHTML = triggers[i].midiport
+			tdTriggerMIDIPort.textContent = triggers[i].midiport
 			tdTriggerMIDIPort.className = 'borderTop'
 			trTrigger.appendChild(tdTriggerMIDIPort)
 
 			let tdTriggerMIDICommand = document.createElement('td')
-			tdTriggerMIDICommand.innerHTML = triggers[i].midicommand
+			tdTriggerMIDICommand.textContent = triggers[i].midicommand
 			tdTriggerMIDICommand.style.textAlign = 'center'
 			tdTriggerMIDICommand.className = 'borderTop'
 			trTrigger.appendChild(tdTriggerMIDICommand)
@@ -155,96 +155,96 @@ function onLoad() {
 				case 'noteon':
 				case 'noteoff':
 					spanTriggerMIDIChannel = document.createElement('span')
-					spanTriggerMIDIChannel.innerHTML =
+					spanTriggerMIDIChannel.textContent =
 						'Channel: ' + (triggers[i].channel === '*' ? '*' : parseInt(triggers[i].channel) + 1)
 					spanTriggerMIDIChannel.style.display = 'block'
 					tdTriggerMIDIData.appendChild(spanTriggerMIDIChannel)
 
 					spanTriggerMIDINote = document.createElement('span')
-					spanTriggerMIDINote.innerHTML = 'Note: ' + triggers[i].note
+					spanTriggerMIDINote.textContent = 'Note: ' + triggers[i].note
 					spanTriggerMIDINote.style.display = 'block'
 					tdTriggerMIDIData.appendChild(spanTriggerMIDINote)
 
 					spanTriggerMIDIVelocity = document.createElement('span')
-					spanTriggerMIDIVelocity.innerHTML =
+					spanTriggerMIDIVelocity.textContent =
 						'Velocity: ' + (triggers[i].velocity === '*' ? '*' : parseInt(triggers[i].velocity))
 					spanTriggerMIDIVelocity.style.display = 'block'
 					tdTriggerMIDIData.appendChild(spanTriggerMIDIVelocity)
 					break
 				case 'aftertouch':
 					spanTriggerMIDIChannel = document.createElement('span')
-					spanTriggerMIDIChannel.innerHTML =
+					spanTriggerMIDIChannel.textContent =
 						'Channel: ' + (triggers[i].channel === '*' ? '*' : parseInt(triggers[i].channel) + 1)
 					spanTriggerMIDIChannel.style.display = 'block'
 					tdTriggerMIDIData.appendChild(spanTriggerMIDIChannel)
 
 					spanTriggerMIDINote = document.createElement('span')
-					spanTriggerMIDINote.innerHTML = 'Note: ' + triggers[i].note
+					spanTriggerMIDINote.textContent = 'Note: ' + triggers[i].note
 					spanTriggerMIDINote.style.display = 'block'
 					tdTriggerMIDIData.appendChild(spanTriggerMIDINote)
 
 					spanTriggerMIDIValue = document.createElement('span')
-					spanTriggerMIDIValue.innerHTML = 'Value: ' + (triggers[i].value === '*' ? '*' : parseInt(triggers[i].value))
+					spanTriggerMIDIValue.textContent = 'Value: ' + (triggers[i].value === '*' ? '*' : parseInt(triggers[i].value))
 					spanTriggerMIDIValue.style.display = 'block'
 					tdTriggerMIDIData.appendChild(spanTriggerMIDIValue)
 					break
 				case 'cc':
 					spanTriggerMIDIChannel = document.createElement('span')
-					spanTriggerMIDIChannel.innerHTML =
+					spanTriggerMIDIChannel.textContent =
 						'Channel: ' + (triggers[i].channel === '*' ? '*' : parseInt(triggers[i].channel) + 1)
 					spanTriggerMIDIChannel.style.display = 'block'
 					tdTriggerMIDIData.appendChild(spanTriggerMIDIChannel)
 
 					spanTriggerMIDIController = document.createElement('span')
-					spanTriggerMIDIController.innerHTML =
+					spanTriggerMIDIController.textContent =
 						'Controller: ' + (triggers[i].controller === '*' ? '*' : parseInt(triggers[i].controller))
 					spanTriggerMIDIController.style.display = 'block'
 					tdTriggerMIDIData.appendChild(spanTriggerMIDIController)
 
 					spanTriggerMIDIValue = document.createElement('span')
-					spanTriggerMIDIValue.innerHTML = 'Value: ' + (triggers[i].value === '*' ? '*' : parseInt(triggers[i].value))
+					spanTriggerMIDIValue.textContent = 'Value: ' + (triggers[i].value === '*' ? '*' : parseInt(triggers[i].value))
 					spanTriggerMIDIValue.style.display = 'block'
 					tdTriggerMIDIData.appendChild(spanTriggerMIDIValue)
 					break
 				case 'pc':
 					spanTriggerMIDIChannel = document.createElement('span')
-					spanTriggerMIDIChannel.innerHTML =
+					spanTriggerMIDIChannel.textContent =
 						'Channel: ' + (triggers[i].channel === '*' ? '*' : parseInt(triggers[i].channel) + 1)
 					spanTriggerMIDIChannel.style.display = 'block'
 					tdTriggerMIDIData.appendChild(spanTriggerMIDIChannel)
 
 					spanTriggerMIDIValue = document.createElement('span')
-					spanTriggerMIDIValue.innerHTML = 'Value: ' + (triggers[i].value === '*' ? '*' : parseInt(triggers[i].value))
+					spanTriggerMIDIValue.textContent = 'Value: ' + (triggers[i].value === '*' ? '*' : parseInt(triggers[i].value))
 					spanTriggerMIDIValue.style.display = 'block'
 					tdTriggerMIDIData.appendChild(spanTriggerMIDIValue)
 					break
 				case 'pressure':
 					spanTriggerMIDIChannel = document.createElement('span')
-					spanTriggerMIDIChannel.innerHTML =
+					spanTriggerMIDIChannel.textContent =
 						'Channel: ' + (triggers[i].channel === '*' ? '*' : parseInt(triggers[i].channel) + 1)
 					spanTriggerMIDIChannel.style.display = 'block'
 					tdTriggerMIDIData.appendChild(spanTriggerMIDIChannel)
 
 					spanTriggerMIDIValue = document.createElement('span')
-					spanTriggerMIDIValue.innerHTML = 'Value: ' + (triggers[i].value === '*' ? '*' : parseInt(triggers[i].value))
+					spanTriggerMIDIValue.textContent = 'Value: ' + (triggers[i].value === '*' ? '*' : parseInt(triggers[i].value))
 					spanTriggerMIDIValue.style.display = 'block'
 					tdTriggerMIDIData.appendChild(spanTriggerMIDIValue)
 					break
 				case 'pitchbend':
 					spanTriggerMIDIChannel = document.createElement('span')
-					spanTriggerMIDIChannel.innerHTML =
+					spanTriggerMIDIChannel.textContent =
 						'Channel: ' + (triggers[i].channel === '*' ? '*' : parseInt(triggers[i].channel) + 1)
 					spanTriggerMIDIChannel.style.display = 'block'
 					tdTriggerMIDIData.appendChild(spanTriggerMIDIChannel)
 
 					spanTriggerMIDIValue = document.createElement('span')
-					spanTriggerMIDIValue.innerHTML = 'Value: ' + triggers[i].value
+					spanTriggerMIDIValue.textContent = 'Value: ' + triggers[i].value
 					spanTriggerMIDIValue.style.display = 'block'
 					tdTriggerMIDIData.appendChild(spanTriggerMIDIValue)
 					break
 				case 'sysex':
 					spanTriggerMIDISysExMessage = document.createElement('span')
-					spanTriggerMIDISysExMessage.innerHTML = 'SysEx: ' + triggers[i].message
+					spanTriggerMIDISysExMessage.textContent = 'SysEx: ' + triggers[i].message
 					spanTriggerMIDISysExMessage.style.display = 'block'
 					tdTriggerMIDIData.appendChild(spanTriggerMIDISysExMessage)
 					break
@@ -255,7 +255,7 @@ function onLoad() {
 			trTrigger.appendChild(tdTriggerMIDIData)
 
 			let tdTriggerMIDIDescription = document.createElement('td')
-			tdTriggerMIDIDescription.innerHTML = triggers[i].description ? triggers[i].description : ''
+			tdTriggerMIDIDescription.textContent = triggers[i].description ? triggers[i].description : ''
 			tdTriggerMIDIDescription.className = 'borderTop'
 			trTrigger.appendChild(tdTriggerMIDIDescription)
 
@@ -263,7 +263,7 @@ function onLoad() {
 			tdBtnEditTrigger.className = 'borderTop'
 			let btnEditTrigger = document.createElement('button')
 			btnEditTrigger.innerHTML = 'Edit'
-			btnEditTrigger.setAttribute('onclick', "ShowEditTrigger('" + triggers[i].id + "');")
+			btnEditTrigger.addEventListener('click', () => ShowEditTrigger(triggers[i].id))
 			tdBtnEditTrigger.appendChild(btnEditTrigger)
 			trTrigger.appendChild(tdBtnEditTrigger)
 
@@ -271,7 +271,7 @@ function onLoad() {
 			tdBtnDeleteTrigger.className = 'borderTop'
 			let btnDeleteTrigger = document.createElement('button')
 			btnDeleteTrigger.innerHTML = 'Delete'
-			btnDeleteTrigger.setAttribute('onclick', "DeleteTrigger('" + triggers[i].id + "');")
+			btnDeleteTrigger.addEventListener('click', () => DeleteTrigger(triggers[i].id))
 			tdBtnDeleteTrigger.appendChild(btnDeleteTrigger)
 			trTrigger.appendChild(tdBtnDeleteTrigger)
 
@@ -291,6 +291,9 @@ function onLoad() {
 	socket.on('disconnect', function () {
 		console.log('disconnected')
 	})
+
+	// the socket can connect before the page finishes loading, so 'connect' may already have fired
+	if (socket.connected) loadSettings()
 }
 
 var selectedTriggerId = null

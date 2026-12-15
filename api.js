@@ -5,6 +5,7 @@ const socketio = require('socket.io')
 const util = require('./util.js')
 const config = require('./config.js')
 const notifications = require('./notifications.js')
+const { isAllowedRequest } = require('./origin.js')
 const path = require('path')
 
 const package_json = require('./package.json')
@@ -29,6 +30,16 @@ function sendIfAllowed(midiObj, callback) {
 	}
 }
 
+function isAllowed(req) {
+	const allowed = isAllowedRequest(req.headers, config.get('allowedHosts'))
+	if (!allowed) {
+		console.warn(
+			`Refused request from another website or unknown host name. Host: ${req.headers.host} Origin: ${req.headers.origin}`,
+		)
+	}
+	return allowed
+}
+
 function handleHTTPSend(midiObj, res) {
 	sendIfAllowed(midiObj, function (result) {
 		if (result.result === 'midi-sent-successfully') {
@@ -46,7 +57,15 @@ class API {
 		server = express()
 
 		httpServer = new http.Server(server)
-		io = new socketio.Server(httpServer, { allowEIO3: true })
+		io = new socketio.Server(httpServer, {
+			allowEIO3: true,
+			allowRequest: (req, callback) => callback(null, isAllowed(req)),
+		})
+
+		server.use(function (req, res, next) {
+			if (isAllowed(req)) return next()
+			res.status(403).send({ result: 'request-origin-not-allowed' })
+		})
 
 		server.use(express.json()) //parse json in body
 
@@ -75,10 +94,6 @@ class API {
 
 		server.post('/sendmidi', function (req, res) {
 			handleHTTPSend(req.body, res)
-		})
-
-		server.get('/sendmidi', function (req, res) {
-			handleHTTPSend(req.query, res)
 		})
 
 		server.get('/', function (req, res) {

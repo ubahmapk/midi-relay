@@ -1012,13 +1012,11 @@ function updateTrigger(triggerObj) {
 function deleteTrigger(triggerID) {
 	//delete the specified trigger from the array
 	let Triggers = config.get('triggers') || []
-	Triggers.find((o, i) => {
-		if (o.id === triggerID) {
-			Triggers.splice(i, 1)
-		}
-	})
 
-	config.set('triggers', Triggers)
+	config.set(
+		'triggers',
+		Triggers.filter((o) => o.id !== triggerID),
+	)
 }
 
 function toggleInputDisabled(inputName) {
