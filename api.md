@@ -65,7 +65,7 @@ Returns the available MIDI Output ports.
 ]
 ```
 
-### REST: `/refresh`: GET
+### REST: `/refresh`: GET or POST
 
 ### socket.io: 'refresh'
 

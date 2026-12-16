@@ -92,10 +92,14 @@ class API {
 			res.send(util.getMIDIOutputs())
 		})
 
-		server.get('/refresh', function (req, res) {
+		// GET is the documented method; POST is what the Companion module sends in its
+		// "midi-relay 2.x or less" mode, so both do the same thing
+		const refresh = function (req, res) {
 			util.refreshPorts()
 			res.send({ result: 'refresh-command-sent' })
-		})
+		}
+		server.get('/refresh', refresh)
+		server.post('/refresh', refresh)
 
 		server.post('/sendmidi', function (req, res) {
 			handleHTTPSend(req.body, res)
