@@ -97,7 +97,8 @@ function buildContextMenu() {
       label: 'Request Help/Support',
       click: function () {
         if (shell) {
-          shell.openExternal(config.get('supportUrl'))
+          // not read from the settings file: that file keeps the link an older version saved
+          shell.openExternal('https://github.com/ubahmapk/midi-relay/issues')
         }
       },
     },
