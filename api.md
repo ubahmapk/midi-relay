@@ -279,8 +279,10 @@ Emitted whenever there is an error. Contains the error message as a string.
   }
   ```
 
-  - `message` should contain the actual MIDI message in bytes. Bytes can be either in hexadecimal or decimal, separated by commas.
+  - `message` should contain the actual MIDI message in bytes. Bytes can be either in hexadecimal (with a `0x` prefix) or decimal, separated by commas or spaces. A message with a byte that cannot be read is refused.
   - A response of `{result: 'sysex-sent-successfully'}` indicates the SysEx MIDI message was successfully sent.
+
+Numbers may also be sent as whole-number strings (`"60"`). A `velocity` of `0` is sent as `0`; only a missing velocity uses the default.
 
 All values for `channel` are zero-based. (e.g., Channel of `1` should be sent as `0`.)
 

@@ -221,6 +221,19 @@ function sendMIDI(midiObj, callback) {
 		return
 	}
 
+	// Some clients send numbers as strings ("60"). Accept whole numbers written that way; the
+	// byte check further down refuses anything else.
+	midiObj = { ...midiObj }
+	for (const field of ['channel', 'note', 'velocity', 'controller', 'value']) {
+		if (typeof midiObj[field] === 'string' && /^\s*\d+\s*$/.test(midiObj[field])) {
+			midiObj[field] = parseInt(midiObj[field], 10)
+		}
+	}
+	// a velocity of 0 is a real value (a Note On with velocity 0 means Note Off); only a
+	// missing or blank velocity falls back to the default
+	const velocityOr = (fallback) =>
+		midiObj.velocity === undefined || midiObj.velocity === null || midiObj.velocity === '' ? fallback : midiObj.velocity
+
 	const portIndex = findOutputIndex(midiObj.midiport)
 	if (portIndex === -1) {
 		callback({ result: 'invalid-midi-port' })
@@ -231,10 +244,10 @@ function sendMIDI(midiObj, callback) {
 
 	switch (midiObj.midicommand.toLowerCase()) {
 		case 'noteon':
-			message = [0x90 + midiObj.channel, midiObj.note, midiObj.velocity || 127]
+			message = [0x90 + midiObj.channel, midiObj.note, velocityOr(127)]
 			break
 		case 'noteoff':
-			message = [0x80 + midiObj.channel, midiObj.note, midiObj.velocity || 0]
+			message = [0x80 + midiObj.channel, midiObj.note, velocityOr(0)]
 			break
 		case 'aftertouch':
 			// polyphonic aftertouch, as documented in api.md; receiving it already worked
@@ -255,11 +268,16 @@ function sendMIDI(midiObj, callback) {
 			message = [0xe0 + midiObj.channel, lsb, msb]
 			break
 		case 'sysex':
-			const parts = (midiObj.message || '')
-				.split(',')
-				.map((s) => s.trim())
+			// bytes are decimal, or hexadecimal with a 0x prefix, separated by commas or spaces
+			const parts = String(midiObj.message ?? '')
+				.split(/[\s,]+/)
 				.filter(Boolean)
-			message = parts.map((s) => (s.startsWith('0x') ? parseInt(s, 16) : parseInt(s, 10))).filter(Number.isFinite)
+			message = parts.map((s) => (/^0x[0-9a-f]{1,2}$/i.test(s) ? parseInt(s, 16) : /^\d{1,3}$/.test(s) ? parseInt(s, 10) : NaN))
+			if (message.some(Number.isNaN)) {
+				// dropping an unreadable byte would send a different message than the one asked for
+				callback({ result: 'invalid-midi-message' })
+				return
+			}
 			if (message[0] !== 0xf0) message.unshift(0xf0)
 			if (message[message.length - 1] !== 0xf7) message.push(0xf7)
 			break
