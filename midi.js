@@ -250,7 +250,7 @@ function sendMIDI(midiObj, callback) {
 			message = [0x80 + midiObj.channel, midiObj.note, velocityOr(0)]
 			break
 		case 'aftertouch':
-			// polyphonic aftertouch, as documented in api.md; receiving it already worked
+			// polyphonic aftertouch, as documented in api.md
 			message = [0xa0 + midiObj.channel, midiObj.note, midiObj.value]
 			break
 		case 'cc':
@@ -607,6 +607,11 @@ function receiveMIDI(portName, message) {
 			midiObj.midicommand = 'noteon'
 			midiObj.note = data1
 			midiObj.velocity = data2
+			break
+		case 10:
+			midiObj.midicommand = 'aftertouch'
+			midiObj.note = data1
+			midiObj.value = data2
 			break
 		case 11:
 			midiObj.midicommand = 'cc'
