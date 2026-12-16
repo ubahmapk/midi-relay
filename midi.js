@@ -24,6 +24,12 @@ const DRAIN_MS = 200
 function createVirtualMIDIPort() {
 	try {
 		if (virtualCreated) return
+		if (process.platform === 'win32') {
+			// Windows cannot create virtual MIDI ports, and trying does not throw, so the app
+			// would announce a port that does not exist
+			console.log('Virtual MIDI ports are not supported on Windows; use a tool such as loopMIDI.')
+			return
+		}
 		virtualCreated = true
 		virtualOutput.openVirtualPort('midi-relay')
 		virtualInput.openVirtualPort('midi-relay')
