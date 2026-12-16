@@ -52,13 +52,12 @@ function createVirtualMIDIPort() {
 }
 
 const inputMap = new Map()
-const outputMap = new Map()
+const announcedInputs = new Set() // inputs we already showed an "opened" notice for
 
 function GetPorts(showNotification) {
 	global.MIDI_OUTPUTS = []
 	global.MIDI_INPUTS = []
 
-	outputMap.clear()
 
 	const output = new midi.Output()
 	const input = new midi.Input()
@@ -73,8 +72,20 @@ function GetPorts(showNotification) {
 		}
 
 		global.MIDI_OUTPUTS.push({ id: name, name })
-		outputMap.set(name, i)
 	}
+
+	// A device that was unplugged and plugged back in keeps its name but needs a new
+	// connection, and nothing tells us it happened. So every rescan closes the open inputs
+	// and opens them again.
+	for (const [name, inst] of inputMap.entries()) {
+		try {
+			inst.removeAllListeners('message')
+		} catch {}
+		try {
+			inst.closePort()
+		} catch {}
+	}
+	inputMap.clear()
 
 	// Build current port-name sets
 	const currentInputs = new Set()
@@ -91,17 +102,9 @@ function GetPorts(showNotification) {
 		global.MIDI_INPUTS.push({ id: name, name, opened })
 	}
 
-	// Close & remove any inputs that no longer exist
-	for (const [name, inst] of inputMap.entries()) {
-		if (!currentInputs.has(name)) {
-			try {
-				inst.removeAllListeners('message')
-			} catch {}
-			try {
-				inst.closePort()
-			} catch {}
-			inputMap.delete(name)
-		}
+	// Forget announced ports that are gone, so they are announced again when they return
+	for (const name of announcedInputs) {
+		if (!currentInputs.has(name)) announcedInputs.delete(name)
 	}
 
 	const portsToOpen = global.MIDI_INPUTS.filter((p) => !isInputDisabled(p.name) && !p.opened)
@@ -170,11 +173,14 @@ function OpenPort(portName) {
 				let port = global.MIDI_INPUTS.find((p) => p.name === portName)
 				if (port) port.opened = true
 
-				notifications.showNotification({
-					title: `MIDI Port Opened: ${portName}`,
-					body: `MIDI Port Opened: ${portName}`,
-					showNotification: true,
-				})
+				if (!announcedInputs.has(portName)) {
+					announcedInputs.add(portName)
+					notifications.showNotification({
+						title: `MIDI Port Opened: ${portName}`,
+						body: `MIDI Port Opened: ${portName}`,
+						showNotification: true,
+					})
+				}
 			} catch (err) {
 				console.warn(`Error opening MIDI port ${portName}:`, err)
 			}
@@ -191,14 +197,26 @@ function refreshPorts(showNotification) {
 	}
 }
 
+// Port numbers change when a device is unplugged, so look the name up at send time
+// instead of trusting the numbers saved at the last rescan.
+function findOutputIndex(portName) {
+	const output = new midi.Output()
+	for (let i = 0; i < output.getPortCount(); i++) {
+		try {
+			if (output.getPortName(i) === portName) return i
+		} catch {}
+	}
+	return -1
+}
+
 function sendMIDI(midiObj, callback) {
 	if (typeof midiObj?.midicommand !== 'string') {
 		callback({ result: 'invalid-midi-command' })
 		return
 	}
 
-	const portIndex = outputMap.get(midiObj.midiport)
-	if (typeof portIndex !== 'number') {
+	const portIndex = findOutputIndex(midiObj.midiport)
+	if (portIndex === -1) {
 		callback({ result: 'invalid-midi-port' })
 		return
 	}
@@ -274,6 +292,7 @@ function BuildMSC(deviceId, commandFormat, command, cue, cueList, cuePath) {
 	let cue_hex = null
 	let cueList_hex = null
 	let cuePath_hex = null
+	let fire = false
 
 	try {
 		deviceId_hex = isNaN(parseInt(deviceId)) ? parseStringDeviceId(deviceId) : parseIntegerDeviceId(parseInt(deviceId))
@@ -333,6 +352,7 @@ function BuildMSC(deviceId, commandFormat, command, cue, cueList, cuePath) {
 			break
 		case 'fire':
 			command_hex = 0x07
+			fire = true
 			break
 		case 'alloff':
 			command_hex = 0x08
@@ -363,7 +383,15 @@ function BuildMSC(deviceId, commandFormat, command, cue, cueList, cuePath) {
 			break
 	}
 
-	if (cue !== '' && cue !== undefined) {
+	if (fire) {
+		// FIRE carries a macro number as one raw byte, unlike the other commands, which
+		// carry the cue number as text
+		const macro = Number(cue)
+		if (cue === '' || cue === undefined || !Number.isInteger(macro) || macro < 0 || macro > 127) {
+			throw new Error('MSC Fire needs a macro number from 0 to 127')
+		}
+		cue_hex = [macro]
+	} else if (cue !== '' && cue !== undefined) {
 		cue_hex = stringToByteArray(cue)
 	}
 
