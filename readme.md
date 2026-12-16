@@ -13,7 +13,7 @@ control systems, live production environments, and integration with
 tools like Bitfocus Companion.
 
 > **About this fork.** This is a maintained fork of
-> [josephdadams/midi-relay](https://github.com/josephdadams/midi-relay), which has had no release since 3.6.1.
+> [josephdadams/midi-relay](https://github.com/josephdadams/midi-relay).
 > It adds stability and security fixes and builds for macOS (Apple Silicon and Intel), Windows and Linux.
 > Support is best effort, from a volunteer. Please report problems at
 > [github.com/ubahmapk/midi-relay/issues](https://github.com/ubahmapk/midi-relay/issues).
