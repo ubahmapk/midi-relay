@@ -32,8 +32,10 @@ jobs:
             args: --mac -c.mac.identity=- -c.mac.entitlements=entitlements.local.plist -c.mac.entitlementsInherit=entitlements.local.plist
             files: |
               dist/*.dmg
+          # windows-2022 on purpose: windows-latest now has Visual Studio 2026, which the
+          # MIDI module's build tool (node-gyp 11) cannot find
           - name: Windows x64
-            os: windows-latest
+            os: windows-2022
             artifact: windows-x64
             args: --win --x64
             files: |
@@ -41,15 +43,17 @@ jobs:
           - name: Linux x64
             os: ubuntu-latest
             artifact: linux-x64
-            args: --linux --x64
+            args: --linux AppImage deb --x64
             files: |
               dist/*.AppImage
               dist/*.deb
-          # a real arm64 runner, so the native MIDI module is compiled for arm64
+          # a real arm64 runner, so the native MIDI module is compiled for arm64.
+          # Both Linux jobs name their targets: with only --x64 or --arm64, electron-builder
+          # also builds the other architecture listed in package.json, and that fails.
           - name: Linux arm64
             os: ubuntu-24.04-arm
             artifact: linux-arm64
-            args: --linux --arm64
+            args: --linux AppImage deb --arm64
             files: |
               dist/*.AppImage
               dist/*.deb
