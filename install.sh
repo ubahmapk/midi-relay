@@ -7,7 +7,10 @@ echo "  MIDI Relay Pi Installer (ARM64)"
 echo "======================================"
 
 # ------------ CONFIG -------------
-REPO_URL="https://github.com/josephdadams/midi-relay.git"
+# The installer follows this fork until its changes are merged upstream. To use another
+# repository or a branch or tag, run:  REPO_URL=... REPO_REF=... bash install.sh
+REPO_URL="${REPO_URL:-https://github.com/ubahmapk/midi-relay.git}"
+REPO_REF="${REPO_REF:-main}"
 INSTALL_DIR="/opt/midi-relay"
 SERVICE_USER="midi"
 NODE_MAJOR="24"
@@ -73,10 +76,11 @@ echo ""
 echo "Preparing installation directory..."
 
 if [ -d "$INSTALL_DIR/.git" ]; then
-  echo "Existing repo detected — resetting to origin/main..."
+  echo "Existing repo detected — resetting to $REPO_URL $REPO_REF..."
   cd $INSTALL_DIR
-  sudo -u $SERVICE_USER git fetch origin
-  sudo -u $SERVICE_USER git reset --hard origin/main
+  sudo -u $SERVICE_USER git remote set-url origin "$REPO_URL"
+  sudo -u $SERVICE_USER git fetch origin "$REPO_REF"
+  sudo -u $SERVICE_USER git reset --hard FETCH_HEAD
   sudo -u $SERVICE_USER git clean -fd
   sudo chown -R $SERVICE_USER:$SERVICE_USER $INSTALL_DIR
 else
@@ -84,7 +88,7 @@ else
   sudo rm -rf $INSTALL_DIR
   sudo mkdir -p $INSTALL_DIR
   sudo chown -R $SERVICE_USER:$SERVICE_USER $INSTALL_DIR
-  sudo -u $SERVICE_USER git clone $REPO_URL $INSTALL_DIR
+  sudo -u $SERVICE_USER git clone --branch "$REPO_REF" "$REPO_URL" $INSTALL_DIR
 fi
 
 cd $INSTALL_DIR

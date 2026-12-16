@@ -81,7 +81,7 @@ Refreshes the list of MIDI output ports, in case they have changed since midi-re
 
 - `GET /sendmidi` was removed: any web page could trigger it.
 - Requests from other websites are refused with `403`. Clients that send no `Origin` header are not affected.
-- Reach the server by IP address, a single-word name or a `.local` name. Add any other DNS name to the `allowedHosts` array in the settings file.
+- Reach the server by IP address, a single-word name or a `.local` name. Add any other DNS name to the `allowedHosts` array in the settings file, as a list such as `["midirelay.lan"]`. A single string is ignored and those requests are refused.
 - Refused requests return an error status: `403` with `{result: 'remote-control-disabled'}` while "Allow MIDI Remote Control" is off, or `400` with the reason for an invalid port or message.
 - While the setting is off, trigger add, update and delete over socket.io are also refused.
 

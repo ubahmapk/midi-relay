@@ -61,7 +61,7 @@ For rack deployments, automation servers, and embedded systems, run
 Run this directly on your Raspberry Pi:
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/josephdadams/midi-relay/main/install.sh
+curl -fsSLO https://raw.githubusercontent.com/ubahmapk/midi-relay/main/install.sh
 less install.sh   # read it before running it
 bash install.sh
 ```

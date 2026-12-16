@@ -31,7 +31,12 @@ function sendIfAllowed(midiObj, callback) {
 }
 
 function isAllowed(req) {
-	const allowed = isAllowedRequest(req.headers, config.get('allowedHosts'))
+	let allowed = false
+	try {
+		allowed = isAllowedRequest(req.headers, config.get('allowedHosts'))
+	} catch (error) {
+		console.warn('Could not check the request origin, refusing it:', error.message)
+	}
 	if (!allowed) {
 		console.warn(
 			`Refused request from another website or unknown host name. Host: ${req.headers.host} Origin: ${req.headers.origin}`,
