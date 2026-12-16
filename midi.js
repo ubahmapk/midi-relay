@@ -274,6 +274,18 @@ function sendMIDI(midiObj, callback) {
 			return
 	}
 
+	// The native MIDI module cannot take an empty message, and the error it raises is not a
+	// JavaScript exception, so it ends the whole app. BuildMSC() returns an empty message when
+	// the device ID is out of range. Refuse anything that is not a list of bytes.
+	if (
+		!Array.isArray(message) ||
+		message.length === 0 ||
+		!message.every((b) => Number.isInteger(b) && b >= 0 && b <= 255)
+	) {
+		callback({ result: 'invalid-midi-message' })
+		return
+	}
+
 	// open the port only once the message is built, so a rejected request never leaks it
 	const output = new midi.Output()
 
