@@ -604,7 +604,9 @@ function receiveMIDI(portName, message) {
 			midiObj.velocity = data2
 			break
 		case 9:
-			midiObj.midicommand = 'noteon'
+			// MIDI defines a Note On with velocity 0 as a Note Off, and many keyboards and controllers send it instead
+			// of a real Note Off. Report it as one, so Note Off triggers and clients see it. The raw bytes are unchanged.
+			midiObj.midicommand = data2 === 0 ? 'noteoff' : 'noteon'
 			midiObj.note = data1
 			midiObj.velocity = data2
 			break
